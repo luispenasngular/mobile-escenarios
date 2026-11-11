@@ -1,0 +1,57 @@
+# Descarga los 3 catálogos de la tienda: Productos Modelo, Mis artículos y Promociones.
+# Arranca en el home libre (navegar-home.yaml). Entra por el botón GESTIÓN DE CATÁLOGOS y termina de vuelta en el home.
+# Sirve con la app recién instalada (sin catálogos) y también para actualizarlos.
+# No lleva variables.
+appId: com.modelorama.POS.pre
+---
+- scrollUntilVisible:
+    element:
+      id: com.modelorama.POS.pre:id/launcherCatalogManagementTile
+    direction: DOWN
+- tapOn:
+    id: com.modelorama.POS.pre:id/launcherCatalogManagementTile
+
+# La primera vez sale el tutorial de la pantalla
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/coachMarkSkip
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: com.modelorama.POS.pre:id/coachMarkSkip
+    commands:
+      - tapOn:
+          id: com.modelorama.POS.pre:id/coachMarkSkip
+
+# Cada botón descarga un catálogo; se espera a que se quite el cargador
+- tapOn:
+    id: com.modelorama.POS.pre:id/downloadCatalogProductosModelo
+- extendedWaitUntil:
+    notVisible:
+      id: com.modelorama.POS.pre:id/coreUiLoaderTitle
+    timeout: 120000
+- tapOn:
+    id: com.modelorama.POS.pre:id/downloadCatalogProductosEmpresario
+- extendedWaitUntil:
+    notVisible:
+      id: com.modelorama.POS.pre:id/coreUiLoaderTitle
+    timeout: 120000
+- scrollUntilVisible:
+    element:
+      id: com.modelorama.POS.pre:id/downloadCatalogPromociones
+    direction: DOWN
+- tapOn:
+    id: com.modelorama.POS.pre:id/downloadCatalogPromociones
+- extendedWaitUntil:
+    notVisible:
+      id: com.modelorama.POS.pre:id/coreUiLoaderTitle
+    timeout: 120000
+
+# De vuelta al home
+- back
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/launcherHomeRoot
+    timeout: 10000

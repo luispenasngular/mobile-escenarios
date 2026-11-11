@@ -1,0 +1,57 @@
+# Llegar al home libre de POS Mobile: despacha los avisos de la primera vez (dispositivo nuevo o datos borrados).
+# Clip (CANCELAR) → Activa los permisos (ACTIVAR) → cámara (MIENTRAS LA APP ESTÁ EN USO) → tutorial (Omitir).
+# Arranca donde termina iniciar-sesion.yaml (después de AHORA NO). Termina en el home, con VENTA a la vista.
+# Cada aviso se despacha solo si aparece: también sirve en un login normal, donde no sale ninguno.
+# Es para llegar al home, no para validar escenarios. No lleva variables.
+appId: com.modelorama.POS.pre
+---
+# 1 · Aviso de Clip (solo si Clip no está instalada): se cancela, Clip se instala después
+- extendedWaitUntil:
+    visible: "Para cobrar con Clip.*"
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      visible: "Para cobrar con Clip.*"
+    commands:
+      - tapOn:
+          id: com.modelorama.POS.pre:id/coreDialogSecondaryAction
+
+# 2 y 3 · Aviso de permisos y permiso de cámara de Android: se aceptan (la cámara es el escáner)
+- extendedWaitUntil:
+    visible: "Activa los permisos de la aplicación"
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible: "Activa los permisos de la aplicación"
+    commands:
+      - tapOn:
+          id: com.modelorama.POS.pre:id/coreDialogPrimaryAction
+      - extendedWaitUntil:
+          visible: "MIENTRAS LA APP ESTÁ EN USO"
+          timeout: 5000
+          optional: true
+      - runFlow:
+          when:
+            visible: "MIENTRAS LA APP ESTÁ EN USO"
+          commands:
+            - tapOn: "MIENTRAS LA APP ESTÁ EN USO"
+
+# 4 · Tutorial del home (una sola vez por dispositivo): se omite, sin recorrerlo
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/coachMarkSkip
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: com.modelorama.POS.pre:id/coachMarkSkip
+    commands:
+      - tapOn:
+          id: com.modelorama.POS.pre:id/coachMarkSkip
+
+# Home libre
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherSaleTile

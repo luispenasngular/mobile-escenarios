@@ -1,0 +1,30 @@
+# Entra a Venta desde el home libre y deja el carrito vacío en pantalla.
+# Arranca en el home libre (navegar-home.yaml). Termina en el carrito (lista rv_products).
+# Necesita catálogos descargados y caja abierta. Si falta alguno, la app muestra un aviso y este flow falla:
+#   catálogos → descargar-catalogos.yaml
+#   caja      → abrir-caja.yaml
+# Es para entrar a Venta, no para validar escenarios. No lleva variables.
+appId: com.modelorama.POS.pre
+---
+- scrollUntilVisible:
+    element:
+      id: com.modelorama.POS.pre:id/launcherSaleTile
+    direction: UP
+- tapOn:
+    id: com.modelorama.POS.pre:id/launcherSaleTile
+
+# La primera vez sale el tutorial del carrito
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/coachMarkSkip
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: com.modelorama.POS.pre:id/coachMarkSkip
+    commands:
+      - tapOn:
+          id: com.modelorama.POS.pre:id/coachMarkSkip
+- assertVisible:
+    id: com.modelorama.POS.pre:id/rv_products

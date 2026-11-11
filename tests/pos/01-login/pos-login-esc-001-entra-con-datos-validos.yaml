@@ -1,0 +1,23 @@
+# POS-LOGIN-ESC-001 · Con datos válidos el empresario entra al home
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión). Usuario de staging de .env.pos.
+# Esperado: entra y llega al home de su tienda.
+# Los servicios (GetCognitoUser, DeviceConfigV2) se revisan en el logcat que guarda Maestro.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-001
+---
+# Precondición: se arranca desde el login
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Login con el usuario de .env.pos y avisos de la primera vez (si salen)
+- runFlow: ../../../bloques/pos/iniciar-sesion.yaml
+- runFlow: ../../../bloques/pos/navegar-home.yaml
+
+# Esperado: el home de su tienda
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- takeScreenshot: pos-login-esc-001-home

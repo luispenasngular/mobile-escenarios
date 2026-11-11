@@ -1,0 +1,7 @@
+# Accesos
+.env*
+!.env.*.example
+# Resultados de corridas
+/reportes/
+# macOS
+.DS_Store

@@ -1,0 +1,10 @@
+# Humo: la app abre en el moto e32 y muestra el login o el home.
+# Solo sirve para comprobar que el entorno funciona. No escribe nada en el backend.
+appId: com.modelorama.POS.pre
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "com.modelorama.POS.pre:id/(buttonSignIn|launcherHomeRoot)"
+    timeout: 30000

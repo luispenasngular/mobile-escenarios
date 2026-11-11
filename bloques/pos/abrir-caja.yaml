@@ -1,0 +1,69 @@
+# Abre la caja con el monto que trae la pantalla ($0).
+# Arranca en el home libre (navegar-home.yaml). Entra por el botón CORTE CAJA y termina de vuelta en el home.
+# OJO: escribe en el backend (CashOpening). Si la caja ya está abierta, no abre otra.
+# No lleva variables.
+appId: com.modelorama.POS.pre
+---
+- scrollUntilVisible:
+    element:
+      id: com.modelorama.POS.pre:id/launcherCashCutTile
+    direction: UP
+- tapOn:
+    id: com.modelorama.POS.pre:id/launcherCashCutTile
+
+# La primera vez sale el tutorial de Apertura de caja
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/coachMarkSkip
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: com.modelorama.POS.pre:id/coachMarkSkip
+    commands:
+      - tapOn:
+          id: com.modelorama.POS.pre:id/coachMarkSkip
+
+# Si la caja se abrió un día anterior, sale el aviso "Caja de un día anterior": ACEPTAR lleva a la pantalla Caja
+- runFlow:
+    when:
+      visible: "Caja de un día anterior"
+    commands:
+      - tapOn:
+          id: com.modelorama.POS.pre:id/coreDialogPrimaryAction
+
+# Apertura de caja: solo si la caja está cerrada.
+# El teclado sale solo y tapa ABRIR CAJA: se cierra antes de tocar el botón
+- runFlow:
+    when:
+      visible:
+        id: com.modelorama.POS.pre:id/etOpenAmount
+    commands:
+      - hideKeyboard
+      - tapOn:
+          id: com.modelorama.POS.pre:id/btnOpenCutCash
+      # Pantalla Caja; la primera vez sale su tutorial, que tapa la pantalla
+      - extendedWaitUntil:
+          visible:
+            id: com.modelorama.POS.pre:id/coachMarkSkip
+          timeout: 10000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: com.modelorama.POS.pre:id/coachMarkSkip
+          commands:
+            - tapOn:
+                id: com.modelorama.POS.pre:id/coachMarkSkip
+
+# Caja abierta: se ve el interruptor de cierre (no se toca)
+- assertVisible:
+    id: com.modelorama.POS.pre:id/swCloseCut
+
+# De vuelta al home
+- back
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/launcherHomeRoot
+    timeout: 10000
