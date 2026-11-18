@@ -1,0 +1,53 @@
+# POS-LOGIN-ESC-006 · Con un teléfono no registrado no se entra
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión); SAP ID de .env.pos (empresario 295).
+# Parámetros: SAP_CODE de .env.pos; teléfono 5598176243 (sin Partner ni CognitoUserName en Admin staging);
+#   contraseña cualquiera (fija en este yaml, no es de nadie).
+# Esperado: no entra y sale un aviso en español que dice que el usuario no existe.
+# UN SOLO INTENTO: toca INGRESAR una vez. No se reintenta.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-006
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Datos: SAP ID válido, teléfono no registrado, contraseña cualquiera
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: "5598176243"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: "Incorrecta123!"
+- hideKeyboard
+
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+
+# Se espera el aviso (pasa el "Cargando…"); la captura se toma salga o no, como evidencia
+- extendedWaitUntil:
+    visible: "(?i).*usuario.*(no existe|no se encuentra|no encontr|no registrad).*"
+    timeout: 40000
+    optional: true
+- takeScreenshot: pos-login-esc-006-aviso
+
+# Esperado: no entra al home y el aviso dice que el usuario no existe
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- assertNotVisible: "AHORA NO"
+- assertVisible: "(?i).*usuario.*(no existe|no se encuentra|no encontr|no registrad).*"

@@ -54,3 +54,4 @@ Un módulo completo:
 - Nada que cobre en la terminal Clip se automatiza.
 - Con datos incorrectos (contraseña, SAP ID, teléfono) se hace un solo intento por corrida, para no bloquear al usuario en Cognito.
 - Dos personas no deben correr al mismo tiempo con el mismo usuario: se cierran la sesión una a la otra.
+- Algunos tests usan datos fijos de staging que dependen del usuario del `.env.pos`. Por ejemplo, `pos-login-esc-005` usa una tienda que no es del usuario: si corres con otro usuario, confirma antes que esa tienda tampoco sea tuya.

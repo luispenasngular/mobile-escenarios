@@ -1,0 +1,52 @@
+# POS-LOGIN-ESC-004 · Con un SAP ID que no existe no se entra
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión); usuario y contraseña de .env.pos.
+# Parámetros: SAP ID 999999999 (no existe en Store de Admin staging); USERNAME y PASSWORD de .env.pos.
+# Esperado: no entra y sale un aviso en español que dice que la tienda no existe.
+# UN SOLO INTENTO: toca INGRESAR una vez. No se reintenta.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-004
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "Aceptar"
+    commands:
+      - tapOn: "Aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Datos: SAP ID que no existe, usuario y contraseña válidos
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: "999999999"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+
+# Se espera el aviso (pasa el "Cargando…"); la captura se toma salga o no, como evidencia
+- extendedWaitUntil:
+    visible: "(?i).*(tienda|sap|c.digo de cliente).*(no existe|no encontr|no registrad).*"
+    timeout: 40000
+    optional: true
+- takeScreenshot: pos-login-esc-004-aviso
+
+# Esperado: no entra al home y el aviso dice que la tienda no existe
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- assertNotVisible: "AHORA NO"
+- assertVisible: "(?i).*(tienda|sap|c.digo de cliente).*(no existe|no encontr|no registrad).*"

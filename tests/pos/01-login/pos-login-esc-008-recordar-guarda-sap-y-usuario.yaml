@@ -1,0 +1,86 @@
+# POS-LOGIN-ESC-008 · Con "Recordar" marcado, SAP ID y usuario se quedan guardados
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión); empresario de .env.pos (295).
+# Parámetros: SAP_CODE, USERNAME y PASSWORD de .env.pos; "Recordar Código de cliente y usuario" marcado.
+# Pasos: entra con Recordar marcado → Ajustes → Cerrar sesión → login → se cierra la app y se reabre → login.
+# La app se cierra ya en el login (sin sesión): así se prueba que los datos quedan guardados en el teléfono.
+# Esperado: SAP ID y usuario vienen llenos con los mismos datos; la contraseña viene vacía.
+# Si al cerrar sesión sale un aviso (por ejemplo de caja), NO se toca: el test se detiene con captura.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-008
+---
+# 1 · Entra con Recordar marcado (el bloque lo marca si no lo está)
+- runFlow: ../../../bloques/pos/iniciar-sesion.yaml
+- runFlow: ../../../bloques/pos/navegar-home.yaml
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+
+# 2 · Home → Ajustes (hay que bajar para ver el botón); el tutorial de Ajustes se omite si sale
+- scrollUntilVisible:
+    element:
+      id: com.modelorama.POS.pre:id/launcherToolsTile
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: com.modelorama.POS.pre:id/launcherToolsTile
+- runFlow:
+    when:
+      visible:
+        id: com.modelorama.POS.pre:id/coachMarkSkip
+    commands:
+      - tapOn:
+          id: com.modelorama.POS.pre:id/coachMarkSkip
+
+# 3 · Cerrar sesión (botón rojo hasta abajo)
+- scrollUntilVisible:
+    element:
+      id: com.modelorama.POS.pre:id/btnSignOut
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: com.modelorama.POS.pre:id/btnSignOut
+
+# 4 · De vuelta en el login; la captura se toma llegue o no (si sale un aviso, queda como evidencia)
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 20000
+    optional: true
+- takeScreenshot: pos-login-esc-008-login-despues-de-salir
+
+# Esperado (al volver de cerrar sesión): SAP ID y usuario llenos, Recordar marcado, contraseña vacía
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+    text: ${SAP_CODE}
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextUserName
+    text: ${USERNAME}
+- assertVisible:
+    id: com.modelorama.POS.pre:id/cbRememberLogin
+    checked: true
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+    enabled: true
+
+# 5 · Se cierra la app (ya sin sesión) y se vuelve a abrir
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+- takeScreenshot: pos-login-esc-008-login-al-reabrir
+
+# Esperado (al reabrir la app): lo mismo, porque quedó guardado en el teléfono
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+    text: ${SAP_CODE}
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextUserName
+    text: ${USERNAME}
+- assertVisible:
+    id: com.modelorama.POS.pre:id/cbRememberLogin
+    checked: true
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+    enabled: true

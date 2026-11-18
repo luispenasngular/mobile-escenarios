@@ -1,0 +1,53 @@
+# POS-LOGIN-ESC-005 · Con el SAP ID de otra tienda no se entra
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión); usuario y contraseña de .env.pos (empresario 295).
+# Parámetros: SAP ID 100066816 (Modelorama Himno Nacional Ii TADA: activa, asignada al Partner 855 y nunca al 295;
+#   Admin staging); USERNAME y PASSWORD de .env.pos.
+# Esperado: no entra; un empresario no puede abrir la tienda de otro.
+# UN SOLO INTENTO: toca INGRESAR una vez. No se reintenta.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-005
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Datos: SAP ID de una tienda que no es del 295, usuario y contraseña válidos
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: "100066816"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+
+# Se espera un aviso (pasa el "Cargando…") o, si es bug, el home; la captura se toma en cualquier caso
+- extendedWaitUntil:
+    visible: "(?i)aceptar"
+    timeout: 40000
+    optional: true
+- takeScreenshot: pos-login-esc-005-resultado
+
+# Esperado: no entra al home y queda un aviso en el login
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- assertNotVisible: "AHORA NO"
+- assertVisible: "(?i)aceptar"

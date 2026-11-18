@@ -1,0 +1,60 @@
+# POS-LOGIN-ESC-007 · El usuario acepta solo 10 dígitos
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión).
+# Parámetros: en Usuario se escriben letras (abcXYZ), símbolos (#-+*.,/) y 11 dígitos (12345678901).
+# Esperado: el campo Usuario no acepta letras, símbolos ni más de 10 dígitos.
+# No toca INGRESAR: no inicia sesión.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-007
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Caso 1 · letras: después de escribirlas solo deben quedar los dígitos
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: "55"
+- inputText: "abcXYZ"
+- inputText: "12"
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextUserName
+    text: "5512"
+- takeScreenshot: pos-login-esc-007-1-letras
+
+# Caso 2 · símbolos: el campo debe seguir igual
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- inputText: "#-+*.,/"
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextUserName
+    text: "5512"
+- takeScreenshot: pos-login-esc-007-2-simbolos
+
+# Caso 3 · 11 dígitos: solo deben quedar los primeros 10
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: "12345678901"
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextUserName
+    text: "1234567890"
+- takeScreenshot: pos-login-esc-007-3-once-digitos
+
+# Se deja el campo vacío
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- hideKeyboard

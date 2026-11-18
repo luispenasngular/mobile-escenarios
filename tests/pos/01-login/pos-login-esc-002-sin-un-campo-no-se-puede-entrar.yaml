@@ -1,0 +1,86 @@
+# POS-LOGIN-ESC-002 · Mientras falte un campo no se puede entrar
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión).
+# Parámetros: un campo vacío a la vez; los otros dos con SAP_CODE, USERNAME y PASSWORD de .env.pos.
+# Esperado: INGRESAR sigue gris (deshabilitado) con cualquiera de los 3 campos vacíos; se activa solo con los 3 llenos.
+# No toca INGRESAR: no inicia sesión.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-002
+---
+# Precondición: se arranca desde el login
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Caso 0 · los 3 vacíos (pueden venir llenos por "Recordar": se borran)
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+    enabled: false
+- takeScreenshot: pos-login-esc-002-0-todos-vacios
+
+# Caso 1 · falta el SAP ID
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- inputText: ${PASSWORD}
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+    enabled: false
+- takeScreenshot: pos-login-esc-002-1-sin-sap
+
+# Caso 2 · falta el usuario
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+    enabled: false
+- takeScreenshot: pos-login-esc-002-2-sin-usuario
+
+# Caso 3 · falta la contraseña
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+    enabled: false
+- takeScreenshot: pos-login-esc-002-3-sin-contrasena
+
+# Esperado · con los 3 llenos INGRESAR se activa (no se toca)
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- inputText: ${PASSWORD}
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+    enabled: true
+- takeScreenshot: pos-login-esc-002-4-todos-llenos
+
+# Se deja la contraseña vacía para no dejarla escrita en pantalla
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- hideKeyboard

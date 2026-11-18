@@ -1,0 +1,47 @@
+# POS-LOGIN-ESC-003 · Con la contraseña incorrecta no se entra
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión); empresario de .env.pos.
+# Parámetros: SAP_CODE y USERNAME de .env.pos; una contraseña incorrecta (fija en este yaml, no es de nadie).
+# Esperado: no entra y sale un aviso en español que dice que la contraseña es incorrecta.
+# UN SOLO INTENTO: toca INGRESAR una vez, para no bloquear al usuario en Cognito. No se reintenta.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-003
+---
+# Precondición: se arranca desde el login
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Datos: SAP ID y usuario válidos, contraseña incorrecta
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: "Incorrecta123!"
+- hideKeyboard
+
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+
+# Se espera el aviso (pasa el "Cargando…"); la captura se toma salga o no, como evidencia
+- extendedWaitUntil:
+    visible: "(?i).*contrase.a.*incorrect.*"
+    timeout: 40000
+    optional: true
+- takeScreenshot: pos-login-esc-003-aviso
+
+# Esperado: no entra al home y el aviso habla de la contraseña incorrecta
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- assertNotVisible: "AHORA NO"
+- assertVisible: "(?i).*contrase.a.*incorrect.*"
