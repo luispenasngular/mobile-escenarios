@@ -1,0 +1,55 @@
+# POS-LOGIN-ESC-010 · El ojo muestra y oculta la contraseña
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión).
+# Parámetros: PASSWORD de .env.pos.
+# Pasos: escribe la contraseña → toca el ojo → toca el ojo otra vez.
+# Esperado: con el primer toque se ve la contraseña; con el segundo se oculta.
+# No toca INGRESAR: no hay login ni intentos en Cognito.
+# Cómo se revisa: Maestro lee el texto real del campo aunque en pantalla salgan puntitos,
+# así que no sirve el texto. Se revisa el ojo (text_input_end_icon "Mostrar contraseña"):
+# checked=false = oculta · checked=true = visible. Las capturas son la evidencia visual.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-010
+---
+# Precondición: se arranca desde el login
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# 1 · Escribe la contraseña: empieza oculta
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+- takeScreenshot: pos-login-esc-010-1-oculta
+- assertVisible:
+    id: com.modelorama.POS.pre:id/text_input_end_icon
+    text: "Mostrar contraseña"
+    checked: false
+
+# 2 · Primer toque al ojo: se ve la contraseña
+- tapOn:
+    id: com.modelorama.POS.pre:id/text_input_end_icon
+    text: "Mostrar contraseña"
+- takeScreenshot: pos-login-esc-010-2-visible
+- assertVisible:
+    id: com.modelorama.POS.pre:id/text_input_end_icon
+    text: "Mostrar contraseña"
+    checked: true
+
+# 3 · Segundo toque al ojo: se vuelve a ocultar
+- tapOn:
+    id: com.modelorama.POS.pre:id/text_input_end_icon
+    text: "Mostrar contraseña"
+- takeScreenshot: pos-login-esc-010-3-oculta-otra-vez
+- assertVisible:
+    id: com.modelorama.POS.pre:id/text_input_end_icon
+    text: "Mostrar contraseña"
+    checked: false
+
+# Termina en el login, con la contraseña oculta
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn

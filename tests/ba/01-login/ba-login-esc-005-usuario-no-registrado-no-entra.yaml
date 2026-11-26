@@ -1,0 +1,36 @@
+# BA-LOGIN-ESC-005 · Un usuario que no está en PAM no entra
+# Parámetros: teléfono 5500000099 (no existe en PAM staging) y una contraseña cualquiera, fijos en este yaml.
+# Precondición: login sin sesión.
+# Esperado: no entra y sale "El usuario no está registrado. Contacta al administrador."
+appId: com.modelorama.openbottle.pre
+name: BA-LOGIN-ESC-005
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 30000
+
+# Sin el bloque de login: el aviso dura poco y el bloque espera la biometría después
+- tapOn:
+    id: login_username
+- eraseText: 30
+- inputText: "5500000099"
+- hideKeyboard
+- tapOn:
+    id: login_password
+- eraseText: 30
+- inputText: "Prueba123!"
+- hideKeyboard
+- tapOn:
+    id: login_submit
+- extendedWaitUntil:
+    visible: "El usuario no está registrado.*"
+    timeout: 30000
+- takeScreenshot: ba-login-esc-005-aviso
+
+# Esperado
+- assertVisible: "El usuario no está registrado\\. Contacta al administrador\\."
+- assertVisible:
+    id: login_screen

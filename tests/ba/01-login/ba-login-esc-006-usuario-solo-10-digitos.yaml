@@ -1,0 +1,52 @@
+# BA-LOGIN-ESC-006 · El usuario acepta solo 10 dígitos
+# Parámetros (fijos en este yaml): "abc-12", 9 dígitos "550000009" y 13 dígitos "5500000099123".
+# Precondición: login sin sesión.
+# Esperado: no acepta letras ni símbolos y se queda en 10 dígitos ("5500000099").
+# No toca Iniciar sesión: no hay login ni intentos en Cognito. Bug relacionado: BA-BUG-005.
+appId: com.modelorama.openbottle.pre
+name: BA-LOGIN-ESC-006
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 30000
+
+# Letras y símbolos: solo deben quedar los dígitos
+- tapOn:
+    id: login_username
+- eraseText: 30
+- inputText: "abc-12"
+- hideKeyboard
+- takeScreenshot: ba-login-esc-006-1-letras-y-simbolos
+- assertNotVisible:
+    id: login_username
+    text: ".*[a-zA-Z-].*"
+
+# 9 dígitos: se quedan como están
+- tapOn:
+    id: login_username
+- eraseText: 30
+- inputText: "550000009"
+- hideKeyboard
+- assertVisible:
+    id: login_username
+    text: "550000009"
+
+# 13 dígitos: se corta en 10
+- tapOn:
+    id: login_username
+- eraseText: 30
+- inputText: "5500000099123"
+- hideKeyboard
+- takeScreenshot: ba-login-esc-006-2-trece-digitos
+- assertVisible:
+    id: login_username
+    text: "5500000099"
+
+# Deja el campo vacío
+- tapOn:
+    id: login_username
+- eraseText: 30
+- hideKeyboard

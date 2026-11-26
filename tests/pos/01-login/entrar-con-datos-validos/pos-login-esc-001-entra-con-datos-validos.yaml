@@ -8,16 +8,25 @@ name: POS-LOGIN-ESC-001
 # Precondición: se arranca desde el login
 - launchApp:
     stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
 - extendedWaitUntil:
     visible:
       id: com.modelorama.POS.pre:id/buttonSignIn
     timeout: 30000
 
 # Login con el usuario de .env.pos y avisos de la primera vez (si salen)
-- runFlow: ../../../bloques/pos/iniciar-sesion.yaml
-- runFlow: ../../../bloques/pos/navegar-home.yaml
+- runFlow: ../../../../bloques/pos/iniciar-sesion.yaml
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
 
 # Esperado: el home de su tienda
 - assertVisible:
     id: com.modelorama.POS.pre:id/launcherHomeRoot
 - takeScreenshot: pos-login-esc-001-home
+
+# Limpieza: cierra sesión para que el siguiente escenario arranque en "Ingresa a tu cuenta"
+- runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+- runFlow: ../../../../bloques/pos/cerrar-sesion.yaml

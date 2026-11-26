@@ -1,0 +1,23 @@
+# Del home a Ajustes: baja hasta el botón AJUSTES y omite el tutorial de Ajustes si sale.
+# Arranca en el home (launcherHomeRoot). Termina en Ajustes, arriba (Datos de la sesión).
+appId: com.modelorama.POS.pre
+---
+- scrollUntilVisible:
+    element:
+      id: com.modelorama.POS.pre:id/launcherToolsTile
+    direction: DOWN
+    centerElement: true
+    timeout: 15000
+- tapOn:
+    id: com.modelorama.POS.pre:id/launcherToolsTile
+- runFlow:
+    when:
+      visible:
+        id: com.modelorama.POS.pre:id/coachMarkSkip
+    commands:
+      - tapOn:
+          id: com.modelorama.POS.pre:id/coachMarkSkip
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/tvStoreId
+    timeout: 15000

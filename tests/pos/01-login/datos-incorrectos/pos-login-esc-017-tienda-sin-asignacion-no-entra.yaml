@@ -1,0 +1,62 @@
+# POS-LOGIN-ESC-017 · Una tienda sin asignación activa no deja entrar
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión); empresario 295 con la tienda 100998853 (Catalogos en 0)
+#   activa, pero con su asignación inactiva en StoreAssignment (Admin staging).
+# Parámetros: SAP ID 100998853; USERNAME y PASSWORD de .env.pos.
+# Esperado: no entra y sale un aviso en español de que no tiene acceso a esa tienda.
+# El backend responde "El usuario no esta asignado a la tienda <SAP ID>" (CloudWatch, device-config).
+# UN SOLO INTENTO: toca INGRESAR una vez. Si sale "Intermitencia de red", es POS-WRN-003 (backend frío), no este escenario.
+# Termina en el login: cierra el aviso con Aceptar.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-017
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Datos: tienda del 295 con la asignación inactiva
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: "100998853"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+
+# Se espera el aviso (pasa el "Cargando…"); la captura se toma salga lo que salga
+- extendedWaitUntil:
+    visible: "(?i)aceptar"
+    timeout: 40000
+    optional: true
+- takeScreenshot: pos-login-esc-017-aviso
+
+# Esperado: no entra al home y el aviso dice que no tiene acceso a esa tienda
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- assertNotVisible: "AHORA NO"
+- assertVisible: "(?i).*(no est. asignad|sin acceso|no tiene acceso|no pertenece|no autorizad).*"
+
+# Deja el login limpio
+- tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 15000

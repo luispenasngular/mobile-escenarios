@@ -1,0 +1,49 @@
+# POS-LOGIN-ESC-019 · El SAP ID acepta solo números
+# Precondición: pantalla "Ingresa a tu cuenta".
+# Parámetros: en SAP ID, letras abcXYZ y símbolos #-+*.,/
+# Esperado: el campo SAP ID no acepta letras ni símbolos.
+# No toca INGRESAR: no inicia sesión.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-019
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Caso 1 · letras: solo deben quedar los dígitos
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: "55"
+- inputText: "abcXYZ"
+- inputText: "12"
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+    text: "5512"
+- takeScreenshot: pos-login-esc-019-1-letras
+
+# Caso 2 · símbolos: el campo debe seguir igual
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- inputText: "#-+*.,/"
+- hideKeyboard
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+    text: "5512"
+- takeScreenshot: pos-login-esc-019-2-simbolos
+
+# Se deja el campo vacío
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- hideKeyboard

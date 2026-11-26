@@ -1,0 +1,26 @@
+# POS-LOGIN-ESC-027 · Después del primer login el aviso ya no sale
+# Precondición: primer login exitoso hecho con el empresario 295 después de ver el aviso (lo deja ESC-034); cerrar sesión en Ajustes y reabrir la app.
+# Parámetros: ninguno.
+# Esperado: la app abre directo en "Ingresa a tu cuenta", sin el aviso.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-027
+---
+# Precondición: sesión abierta en el home; se cierra en Ajustes y se reabre la app
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/launcherHomeRoot
+    timeout: 30000
+- runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+- runFlow: ../../../../bloques/pos/cerrar-sesion.yaml
+- stopApp
+- launchApp:
+    stopApp: false
+# Esperado: directo al login, sin el aviso
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+- takeScreenshot: pos-login-esc-027-al-reabrir
+- assertNotVisible: "Uso exclusivo para Modelorama"

@@ -1,0 +1,51 @@
+# POS-LOGIN-ESC-020 · La contraseña acepta máximo 20 caracteres
+# Precondición: pantalla "Ingresa a tu cuenta".
+# Parámetros: en Contraseña, 21 caracteres Abcdefghij0123456789X; con el ojo para verla.
+# Esperado: el campo se queda con 20 caracteres; el 21 no se escribe.
+# No toca INGRESAR: no inicia sesión.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-020
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: "Abcdefghij0123456789X"
+- hideKeyboard
+
+# Con el ojo se ve lo que quedó escrito
+- tapOn:
+    id: com.modelorama.POS.pre:id/text_input_end_icon
+    text: "Mostrar contraseña"
+- assertVisible:
+    id: com.modelorama.POS.pre:id/text_input_end_icon
+    text: "Mostrar contraseña"
+    checked: true
+- waitForAnimationToEnd
+- takeScreenshot: pos-login-esc-020-1-con-ojo
+
+# Esperado: quedan 20 caracteres (sin la X final)
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextPassword
+    text: "Abcdefghij0123456789"
+
+# Se oculta la contraseña y se deja el campo vacío
+- tapOn:
+    id: com.modelorama.POS.pre:id/text_input_end_icon
+    text: "Mostrar contraseña"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- hideKeyboard

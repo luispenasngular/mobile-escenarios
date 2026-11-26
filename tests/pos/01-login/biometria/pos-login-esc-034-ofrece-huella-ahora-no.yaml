@@ -1,0 +1,42 @@
+# POS-LOGIN-ESC-034 · En el primer login ofrece la huella y "Ahora no" entra al home
+# Precondición: huella registrada en el teléfono; la app sin la biometría activada; pantalla "Ingresa a tu cuenta".
+# Parámetros: datos de .env.pos; "Ahora no" en "Activar biometría".
+# Esperado: después de INGRESAR sale "Activar biometría" con "Activar" y "Ahora no"; "Ahora no" lleva al home.
+# No usa el bloque iniciar-sesion porque ese toca "Ahora no" solo; aquí se valida el aviso.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-034
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+# Esperado: el aviso "Activar biometría" con sus dos botones
+- extendedWaitUntil:
+    visible: "Activar biometría"
+    timeout: 40000
+- assertVisible: "(?i)activar"
+- assertVisible: "(?i)ahora no"
+- takeScreenshot: pos-login-esc-034-1-activar-biometria
+- tapOn: "(?i)ahora no"
+# Esperado: "Ahora no" lleva al home (los avisos de la primera vez se despachan con el bloque)
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- takeScreenshot: pos-login-esc-034-2-home

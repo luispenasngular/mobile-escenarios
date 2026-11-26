@@ -1,0 +1,26 @@
+# BA-LOGIN-ESC-001 · Con datos válidos el empresario entra a Órdenes asignadas
+# Perfil: empresario (USERNAME y PASSWORD del perfil con que se corre; por omisión, empresario).
+# Precondición: login sin sesión.
+# Esperado: entra a "Órdenes asignadas" (modelorama_home_screen).
+# Al final cierra la sesión para que el siguiente test arranque en el login.
+appId: com.modelorama.openbottle.pre
+name: BA-LOGIN-ESC-001
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 30000
+
+- runFlow: ../../../bloques/ba/iniciar-sesion.yaml
+
+# Esperado
+- extendedWaitUntil:
+    visible:
+      id: modelorama_home_screen
+    timeout: 30000
+- assertVisible: "Órdenes asignadas"
+- takeScreenshot: ba-login-esc-001-ordenes-asignadas
+
+- runFlow: ../../../bloques/ba/cerrar-sesion.yaml

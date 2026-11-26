@@ -1,0 +1,68 @@
+# BA-LOGIN-ESC-003 · Mientras falte un campo no se puede entrar
+# Perfil: empresario (sus datos solo se escriben; no se toca Iniciar sesión).
+# Precondición: login sin sesión, campos vacíos.
+# Esperado: "Iniciar sesión" (login_submit) sigue desactivado con un campo vacío y se activa con los dos llenos.
+# No hay login ni intentos en Cognito.
+appId: com.modelorama.openbottle.pre
+name: BA-LOGIN-ESC-003
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 30000
+
+# Los dos vacíos
+- tapOn:
+    id: login_username
+- eraseText: 30
+- tapOn:
+    id: login_password
+- eraseText: 30
+- hideKeyboard
+- assertVisible:
+    id: login_submit
+    enabled: false
+
+# Solo el usuario
+- tapOn:
+    id: login_username
+- inputText: ${USERNAME}
+- hideKeyboard
+- assertVisible:
+    id: login_submit
+    enabled: false
+- takeScreenshot: ba-login-esc-003-1-sin-contrasena
+
+# Solo la contraseña
+- tapOn:
+    id: login_username
+- eraseText: 30
+- tapOn:
+    id: login_password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- assertVisible:
+    id: login_submit
+    enabled: false
+- takeScreenshot: ba-login-esc-003-2-sin-usuario
+
+# Los dos llenos: se activa
+- tapOn:
+    id: login_username
+- inputText: ${USERNAME}
+- hideKeyboard
+- assertVisible:
+    id: login_submit
+    enabled: true
+- takeScreenshot: ba-login-esc-003-3-los-dos-llenos
+
+# Deja los campos vacíos, sin entrar
+- tapOn:
+    id: login_username
+- eraseText: 30
+- tapOn:
+    id: login_password
+- eraseText: 30
+- hideKeyboard

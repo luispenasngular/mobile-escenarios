@@ -1,0 +1,50 @@
+# POS-LOGIN-ESC-036 · Si se cancela la huella, se queda en el login
+# Precondición: biometría activada en la app (como en ESC-035, que deja la sesión abierta); cerrar sesión y reabrir la app.
+# Parámetros: "Usar contraseña" en el aviso de huella que sale solo.
+# Esperado: se cierra el aviso de huella y se queda en "Ingresa a tu cuenta" para escribir la contraseña.
+# Corre sin la huella simulada: el aviso se cancela.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-036
+---
+# Precondición: se cierra la sesión (si está abierta) y se reabre la app.
+# No usa el bloque cerrar-sesion: con la huella activada, al cerrar sesión el aviso de huella sale de inmediato y tapa INGRESAR.
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/launcherHomeRoot
+    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: com.modelorama.POS.pre:id/launcherHomeRoot
+    commands:
+      - runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+      - scrollUntilVisible:
+          element:
+            id: com.modelorama.POS.pre:id/btnSignOut
+          direction: DOWN
+          timeout: 15000
+      - tapOn:
+          id: com.modelorama.POS.pre:id/btnSignOut
+      - extendedWaitUntil:
+          visible: "Usar contraseña"
+          timeout: 20000
+- stopApp
+- launchApp:
+    stopApp: false
+# El aviso de huella sale solo
+- extendedWaitUntil:
+    visible: "Usar contraseña"
+    timeout: 30000
+- takeScreenshot: pos-login-esc-036-1-aviso-huella
+- tapOn: "Usar contraseña"
+# Esperado: se queda en el login, sin el aviso
+- extendedWaitUntil:
+    notVisible: "Usar contraseña"
+    timeout: 10000
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+- assertVisible: "Ingresa a tu cuenta"
+- takeScreenshot: pos-login-esc-036-2-login

@@ -1,0 +1,60 @@
+# POS-LOGIN-ESC-035 · Con la huella activada se entra con huella
+# Precondición: biometría activada en la app con el empresario 295 ("Activar" y huella al entrar); cerrar sesión en Ajustes.
+# Parámetros: huella registrada.
+# Esperado: en el login sale "Ingresar con biometría"; con la huella entra al home sin escribir la contraseña.
+# En el emulador la huella se pone por fuera, con adb emu finger touch 1 cuando sale el aviso del sistema (correr.sh no lo hace).
+# Termina en el home con la sesión abierta: si se cerrara aquí, la huella volvería a entrar sola.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-035
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+# Precondición: se activa la biometría al entrar
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+- extendedWaitUntil:
+    visible: "Activar biometría"
+    timeout: 40000
+- tapOn: "Activar"
+- extendedWaitUntil:
+    visible: "Úsala en próximos accesos"
+    timeout: 10000
+    optional: true
+- takeScreenshot: pos-login-esc-035-1-registrar-huella
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+# Precondición: se cierra la sesión
+- runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+- runFlow: ../../../../bloques/pos/cerrar-sesion.yaml
+# Esperado: en el login sale "Ingresar con biometría"
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonBiometricLogin
+- takeScreenshot: pos-login-esc-035-2-login-con-biometria
+# El aviso de huella sale solo (tarda unos 30 s en el emulador); la huella se pone por fuera
+- extendedWaitUntil:
+    visible: "Confirma tu identidad"
+    timeout: 45000
+# Esperado: con la huella entra al home, sin escribir la contraseña
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/launcherHomeRoot
+    timeout: 40000
+- takeScreenshot: pos-login-esc-035-3-home-con-huella

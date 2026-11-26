@@ -1,0 +1,36 @@
+# POS-LOGIN-ESC-024 · Un usuario deshabilitado no entra
+# Precondición: pantalla "Ingresa a tu cuenta"; un colaborador de staging que ya esté deshabilitado en Cognito (partner 859; no se deshabilita a nadie para la prueba); un solo intento.
+# Parámetros: DESHABILITADO_SAP_CODE, DESHABILITADO_USERNAME y DESHABILITADO_PASSWORD de .env.pos-deshabilitado.
+# Esperado: no entra y sale "Usuario o contraseña incorrectos."
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-024
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${DESHABILITADO_SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${DESHABILITADO_USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${DESHABILITADO_PASSWORD}
+- hideKeyboard
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+# Esperado: no entra y sale el aviso
+- extendedWaitUntil:
+    visible: "Usuario o contraseña incorrectos."
+    timeout: 30000
+- takeScreenshot: pos-login-esc-024-aviso
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot

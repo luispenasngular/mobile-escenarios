@@ -1,0 +1,56 @@
+# POS-LOGIN-ESC-015 · Sin internet no se entra y sale un aviso
+# Precondición: pantalla "Ingresa a tu cuenta"; wifi y datos apagados (se apagan con adb antes de correr y se prenden al terminar).
+# Parámetros: SAP_CODE, USERNAME y PASSWORD de .env.pos.
+# Esperado: no entra; sale un aviso en español de que no hay conexión y la pantalla no se queda cargando.
+# UN SOLO INTENTO: toca INGRESAR una vez.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-015
+---
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+
+- extendedWaitUntil:
+    visible: "(?i).*(conexi|internet|red).*"
+    timeout: 40000
+    optional: true
+- takeScreenshot: pos-login-esc-015-aviso
+
+# Esperado: no entra, hay aviso de conexión y no sigue cargando
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- assertVisible: "(?i).*(conexi|internet).*"
+- assertNotVisible: "(?i).*cargando.*"
+
+# Se cierra el aviso para dejar el login limpio
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"

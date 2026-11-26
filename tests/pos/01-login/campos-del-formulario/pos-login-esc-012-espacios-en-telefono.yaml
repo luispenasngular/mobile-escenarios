@@ -1,0 +1,66 @@
+# POS-LOGIN-ESC-012 · Con espacios en el teléfono, entra o avisa
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión); empresario de .env.pos (295).
+# Parámetros: USERNAME de .env.pos con un espacio al inicio y otro al final; SAP_CODE y PASSWORD de .env.pos.
+# Pasos: llena SAP ID, el teléfono con espacios y la contraseña → INGRESAR (un solo intento).
+# Esperado: entra (los espacios se quitan solos) o avisa de los espacios; nunca "usuario no existe".
+# El campo Usuario es numérico (inputType=number, máx. 10): se toma captura de lo que quedó escrito.
+# Termina en el login: si entró, cierra sesión al final; si no, se queda en el login con el aviso (con captura).
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-012
+---
+# Precondición: se arranca desde el login
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Datos: el teléfono lleva un espacio al inicio y otro al final
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: " ${USERNAME} "
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+- takeScreenshot: pos-login-esc-012-1-telefono-con-espacios
+
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+
+# "Cargando…": espera el home (biometría) o un aviso; la captura se toma salga lo que salga
+- extendedWaitUntil:
+    visible: "(AHORA NO|(?i).*(no existe|espacio|aceptar).*)"
+    timeout: 40000
+    optional: true
+- takeScreenshot: pos-login-esc-012-2-resultado
+
+# Nunca "usuario no existe"
+- assertNotVisible: "(?i).*no existe.*"
+
+# Si entró: AHORA NO (si sale la biometría; a veces entra directo) y el home
+- runFlow:
+    when:
+      visible: "AHORA NO"
+    commands:
+      - tapOn: "AHORA NO"
+- runFlow:
+    when:
+      notVisible:
+        id: com.modelorama.POS.pre:id/buttonSignIn
+    commands:
+      - runFlow: ../../../../bloques/pos/navegar-home.yaml
+      - assertVisible:
+          id: com.modelorama.POS.pre:id/launcherHomeRoot
+      - takeScreenshot: pos-login-esc-012-3-home
+      # Limpieza: cierra sesión para que el siguiente escenario arranque en "Ingresa a tu cuenta"
+      - runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+      - runFlow: ../../../../bloques/pos/cerrar-sesion.yaml

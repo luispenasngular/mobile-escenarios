@@ -1,0 +1,32 @@
+# BA-LOGIN-ESC-002 · Con datos válidos el restaurantero entra a Pedido
+# Perfil: restaurantero (RESTAURANTERO_USERNAME y RESTAURANTERO_PASSWORD, que correr.sh pasa de .env.ba-restaurantero).
+# Precondición: login sin sesión.
+# Esperado: entra a "Pedido · Elige dónde pedir" (restaurant_home_screen) con sus restaurantes.
+# Al final cierra la sesión para que el siguiente test arranque en el login.
+appId: com.modelorama.openbottle.pre
+name: BA-LOGIN-ESC-002
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 30000
+
+- runFlow:
+    file: ../../../bloques/ba/iniciar-sesion.yaml
+    env:
+      USERNAME: ${RESTAURANTERO_USERNAME}
+      PASSWORD: ${RESTAURANTERO_PASSWORD}
+
+# Esperado
+- extendedWaitUntil:
+    visible:
+      id: restaurant_home_screen
+    timeout: 30000
+- assertVisible: "Elige dónde pedir"
+- assertVisible:
+    id: restaurant_selector
+- takeScreenshot: ba-login-esc-002-pedido
+
+- runFlow: ../../../bloques/ba/cerrar-sesion.yaml

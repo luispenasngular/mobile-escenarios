@@ -1,0 +1,47 @@
+# Inicio de sesión de Botella Abierta con teléfono y contraseña.
+# Arranca en el login sin sesión (o abre la app si está cerrada). Termina cuando desaparece "Iniciando sesión":
+# no supone qué pantalla sigue, porque depende del perfil (empresario → Órdenes asignadas, restaurantero → Pedido).
+# Es para entrar a la app, no para validar escenarios. No toca "Ingresar con biometría".
+# Variables (no se escriben aquí): USERNAME (teléfono de 10 dígitos), PASSWORD
+appId: com.modelorama.openbottle.pre
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 30000
+
+# Los campos pueden venir llenos de una corrida anterior: se borran antes de escribir
+- tapOn:
+    id: login_username
+- eraseText: 30
+- inputText: ${USERNAME}
+# Con la app recién abierta el teclado puede tapar el campo de contraseña
+- hideKeyboard
+- tapOn:
+    id: login_password
+- eraseText: 30
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login_submit
+
+# Aviso de carga: "Iniciando sesión · Validando credenciales…"
+- extendedWaitUntil:
+    notVisible: "Iniciando sesión"
+    timeout: 30000
+
+# Si sale "Ingreso biométrico" (¿guardar o actualizar tu acceso?): no se activa
+- extendedWaitUntil:
+    visible:
+      id: biometric_enroll_decline
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: biometric_enroll_decline
+    commands:
+      - tapOn:
+          id: biometric_enroll_decline

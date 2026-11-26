@@ -1,0 +1,57 @@
+# POS-LOGIN-ESC-018 · Con un SAP ID de menos de 6 dígitos no se puede entrar
+# Precondición: pantalla "Ingresa a tu cuenta".
+# Parámetros: SAP ID 12345; USERNAME y PASSWORD de .env.pos.
+# Esperado: INGRESAR sigue gris; se activa al escribir el sexto dígito.
+# No toca INGRESAR: no inicia sesión.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-018
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: "12345"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+- takeScreenshot: pos-login-esc-018-1-cinco-digitos
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+    enabled: true
+
+# Sexto dígito: INGRESAR se activa
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- inputText: "6"
+- hideKeyboard
+- takeScreenshot: pos-login-esc-018-2-seis-digitos
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+    enabled: true
+
+# Se dejan vacíos los campos de contraseña y SAP ID
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- hideKeyboard

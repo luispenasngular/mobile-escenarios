@@ -1,0 +1,79 @@
+# POS-LOGIN-ESC-013 · Con sesión abierta, al reabrir la app entra directo al home
+# Precondición: sesión abierta con el empresario 295; la app se cierra y se reabre.
+# Parámetros: ninguno (SAP_CODE, USERNAME y PASSWORD de .env.pos solo para abrir la sesión).
+# Esperado: abre en el home de su tienda y no pide login.
+# Es el único test que cierra la app (stopApp). Al final cierra sesión para dejar el login.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-013
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Se abre la sesión
+- runFlow: ../../../../bloques/pos/iniciar-sesion.yaml
+- extendedWaitUntil:
+    visible: "Continuar por ahora"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible: "Continuar por ahora"
+    commands:
+      - tapOn: "Continuar por ahora"
+
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
+- extendedWaitUntil:
+    visible: "Continuar por ahora"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible: "Continuar por ahora"
+    commands:
+      - tapOn: "Continuar por ahora"
+
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- takeScreenshot: pos-login-esc-013-1-home-con-sesion
+
+# Se cierra la app y se reabre
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/launcherHomeRoot
+    timeout: 40000
+    optional: true
+- extendedWaitUntil:
+    visible: "Continuar por ahora"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible: "Continuar por ahora"
+    commands:
+      - tapOn: "Continuar por ahora"
+
+- takeScreenshot: pos-login-esc-013-2-al-reabrir
+
+# Esperado: abre en el home, sin pedir login
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+
+# Se cierra la sesión para que el siguiente arranque en el login
+- runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+- runFlow: ../../../../bloques/pos/cerrar-sesion.yaml
+

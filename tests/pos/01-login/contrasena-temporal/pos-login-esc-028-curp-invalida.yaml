@@ -1,0 +1,65 @@
+# POS-LOGIN-ESC-028 · Con una CURP inválida no se genera la contraseña
+# Precondición: pantalla "Ingresa a tu cuenta" con SAP ID y usuario válidos; abrir "Ayuda con mi contraseña temporal".
+# Parámetros: SAP_CODE y USERNAME de .env.pos; CURP ABC123 (incompleta).
+# Esperado: sale "Ingresa una CURP válida." y no se genera contraseña.
+# No toca INGRESAR: no inicia sesión.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-028
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- hideKeyboard
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonTemporaryPasswordHelp
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/editTextCurp
+    timeout: 10000
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextCurp
+- inputText: "ABC123"
+- hideKeyboard
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonGenerate
+- takeScreenshot: pos-login-esc-028-1-curp-invalida
+
+# Esperado: error y sin contraseña generada
+- assertVisible: "Ingresa una CURP válida."
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/resultContainer
+- assertNotVisible: "Tu contraseña temporal"
+
+# Se cierra la ayuda y se dejan vacíos los campos
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonClose
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 10000
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- hideKeyboard

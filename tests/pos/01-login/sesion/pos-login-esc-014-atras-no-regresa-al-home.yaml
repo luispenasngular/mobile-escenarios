@@ -1,0 +1,66 @@
+# POS-LOGIN-ESC-014 · Al cerrar sesión, "atrás" no regresa al home
+# Precondición: sesión abierta con el empresario 295; sesión cerrada en Ajustes.
+# Parámetros: botón "atrás" del teléfono en el login (SAP_CODE, USERNAME y PASSWORD de .env.pos solo para abrir la sesión).
+# Esperado: se queda en el login (o sale de la app); el home no se abre sin entrar otra vez.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-014
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+- runFlow: ../../../../bloques/pos/iniciar-sesion.yaml
+- extendedWaitUntil:
+    visible: "Continuar por ahora"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible: "Continuar por ahora"
+    commands:
+      - tapOn: "Continuar por ahora"
+
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
+- extendedWaitUntil:
+    visible: "Continuar por ahora"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible: "Continuar por ahora"
+    commands:
+      - tapOn: "Continuar por ahora"
+
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+- runFlow: ../../../../bloques/pos/cerrar-sesion.yaml
+
+# En el login: botón "atrás" del teléfono
+- takeScreenshot: pos-login-esc-014-1-login-antes-de-atras
+- back
+- takeScreenshot: pos-login-esc-014-2-despues-de-atras
+
+# Esperado: el home no se abre
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+
+# Si "atrás" sacó de la app, se relanza y debe estar en el login
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- takeScreenshot: pos-login-esc-014-3-login

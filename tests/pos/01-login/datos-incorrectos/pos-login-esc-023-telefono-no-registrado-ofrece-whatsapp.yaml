@@ -1,0 +1,70 @@
+# POS-LOGIN-ESC-023 · Con un teléfono no registrado se ofrece ayuda por WhatsApp
+# Precondición: pantalla "Ingresa a tu cuenta"; SAP ID del 295; un solo intento.
+# Parámetros: SAP_CODE de .env.pos; teléfono 5598176243 (sin usuario de Cognito); contraseña cualquiera;
+#   tocar "Modelorama contigo" y luego Cancelar.
+# Esperado: junto al aviso sale el botón "Modelorama contigo"; al tocarlo avisa que llevará a atención por WhatsApp,
+#   con Aceptar y Cancelar, y Cancelar regresa al login.
+# UN SOLO INTENTO: toca INGRESAR una vez. En el aviso de WhatsApp NUNCA se toca Aceptar.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-023
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+# Si otra corrida dejó abierto el aviso de WhatsApp, se cancela (nunca se acepta)
+- runFlow:
+    when:
+      visible: "(?is).*dirigido a atención por WhatsApp.*"
+    commands:
+      - tapOn: "(?i)cancelar"
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: "5598176243"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: "Incorrecta123!"
+- hideKeyboard
+
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+- extendedWaitUntil:
+    visible: "(?is).*no se encuentra registrado.*"
+    timeout: 40000
+    optional: true
+# Junto al aviso se ve el botón "Modelorama contigo" (detrás del aviso; Maestro no lo lee hasta cerrarlo)
+- takeScreenshot: pos-login-esc-023-1-aviso-y-boton
+- assertVisible: "(?is).*no se encuentra registrado.*"
+
+# Se cierra el aviso del login (no es el de WhatsApp) y queda el botón
+- tapOn: "(?i)aceptar"
+- assertVisible: "(?i)modelorama contigo"
+- tapOn: "(?i)modelorama contigo"
+- takeScreenshot: pos-login-esc-023-2-aviso-whatsapp
+- assertVisible: "(?is).*dirigido a atención por WhatsApp.*"
+- assertVisible: "(?i)aceptar"
+- assertVisible: "(?i)cancelar"
+
+# Cancelar (nunca Aceptar): regresa al login
+- tapOn: "(?i)cancelar"
+- takeScreenshot: pos-login-esc-023-3-despues-de-cancelar
+- assertNotVisible: "(?is).*dirigido a atención por WhatsApp.*"
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+- assertVisible: "(?i)modelorama contigo"

@@ -9,8 +9,8 @@ appId: com.modelorama.POS.pre
 name: POS-LOGIN-ESC-008
 ---
 # 1 · Entra con Recordar marcado (el bloque lo marca si no lo está)
-- runFlow: ../../../bloques/pos/iniciar-sesion.yaml
-- runFlow: ../../../bloques/pos/navegar-home.yaml
+- runFlow: ../../../../bloques/pos/iniciar-sesion.yaml
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
 - assertVisible:
     id: com.modelorama.POS.pre:id/launcherHomeRoot
 
@@ -65,6 +65,11 @@ name: POS-LOGIN-ESC-008
 - stopApp
 - launchApp:
     stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
 - extendedWaitUntil:
     visible:
       id: com.modelorama.POS.pre:id/buttonSignIn

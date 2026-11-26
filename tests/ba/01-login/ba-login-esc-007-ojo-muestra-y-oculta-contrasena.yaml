@@ -1,0 +1,49 @@
+# BA-LOGIN-ESC-007 · El ojo muestra y oculta la contraseña
+# Parámetros: una contraseña de prueba fija en este yaml (no se toca Iniciar sesión).
+# Precondición: login sin sesión.
+# Esperado: con un toque en "Mostrar contraseña" se ve y con otro se oculta.
+# Cómo se revisa: el ícono cambia su descripción ("Mostrar contraseña" ↔ "Ocultar contraseña")
+# y el campo muestra puntos (•••) cuando está oculta. Las capturas son la evidencia visual.
+appId: com.modelorama.openbottle.pre
+name: BA-LOGIN-ESC-007
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 30000
+
+# 1 · Escribe la contraseña: empieza oculta
+- tapOn:
+    id: login_password
+- eraseText: 30
+- inputText: "Prueba123"
+- hideKeyboard
+- assertVisible: "Mostrar contraseña"
+- assertNotVisible:
+    id: login_password
+    text: "Prueba123"
+- takeScreenshot: ba-login-esc-007-1-oculta
+
+# 2 · Primer toque: se ve
+- tapOn: "Mostrar contraseña"
+- assertVisible: "Ocultar contraseña"
+- assertVisible:
+    id: login_password
+    text: "Prueba123"
+- takeScreenshot: ba-login-esc-007-2-visible
+
+# 3 · Segundo toque: se vuelve a ocultar
+- tapOn: "Ocultar contraseña"
+- assertVisible: "Mostrar contraseña"
+- assertNotVisible:
+    id: login_password
+    text: "Prueba123"
+- takeScreenshot: ba-login-esc-007-3-oculta-otra-vez
+
+# Deja el campo vacío
+- tapOn:
+    id: login_password
+- eraseText: 30
+- hideKeyboard

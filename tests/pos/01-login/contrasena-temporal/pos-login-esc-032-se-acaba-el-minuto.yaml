@@ -1,0 +1,42 @@
+# POS-LOGIN-ESC-032 · Si se acaba el minuto, regresa al login
+# Precondición: pantalla "Crear nueva contraseña" (como en ESC-030); un solo intento de login.
+# Parámetros: no se escribe nada; se espera más de 1 minuto.
+# Esperado: el contador llega a 0, sale "Se agotó el minuto disponible para crear tu contraseña. Inicia sesión nuevamente." y regresa al login.
+# NO guarda ninguna contraseña.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-032
+---
+- runFlow: ../../../../bloques/pos/llegar-a-crear-contrasena.yaml
+- takeScreenshot: pos-login-esc-032-1-contador
+
+# Esperado: se agota el minuto
+- extendedWaitUntil:
+    visible: "Se agotó el minuto disponible para crear tu contraseña. Inicia sesión nuevamente."
+    timeout: 75000
+- takeScreenshot: pos-login-esc-032-2-minuto-agotado
+
+# Regresa al login
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonReturnToLogin
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 15000
+- assertVisible: "Ingresa a tu cuenta"
+- takeScreenshot: pos-login-esc-032-3-login
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+# En el emulador, Google Password Manager puede salir al tocar la contraseña: se cierra
+- runFlow:
+    when:
+      visible: "No thanks"
+    commands:
+      - tapOn: "No thanks"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- hideKeyboard

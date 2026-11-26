@@ -1,0 +1,82 @@
+# Llega a "Crear nueva contraseña" con el usuario de prueba en contraseña temporal (FORCE_CHANGE_PASSWORD).
+# Arranca en "Ingresa a tu cuenta". Genera la contraseña con la CURP ("Ayuda con mi contraseña temporal" → "Usar esta contraseña")
+# y toca INGRESAR UNA SOLA VEZ. Termina en "Crear nueva contraseña", con el contador de 1 minuto corriendo.
+# Nunca toca el botón que guarda la nueva contraseña.
+# Variables (no se escriben aquí): TEMPORAL_SAP_CODE, TEMPORAL_USERNAME, TEMPORAL_CURP
+appId: com.modelorama.POS.pre
+---
+- launchApp:
+    stopApp: false
+# Si la huella de otro usuario está activada, al abrir sale su aviso: se cancela para escribir los datos
+- extendedWaitUntil:
+    visible: "Usar contraseña"
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible: "Usar contraseña"
+    commands:
+      - tapOn: "Usar contraseña"
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${TEMPORAL_SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${TEMPORAL_USERNAME}
+- hideKeyboard
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonTemporaryPasswordHelp
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/editTextCurp
+    timeout: 10000
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextCurp
+- inputText: ${TEMPORAL_CURP}
+- hideKeyboard
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonGenerate
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/resultContainer
+    timeout: 10000
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonUsePassword
+# En el emulador, Google Password Manager ofrece contraseñas guardadas y tapa el login: se cierra
+- extendedWaitUntil:
+    visible: "No thanks"
+    timeout: 3000
+    optional: true
+- runFlow:
+    when:
+      visible: "No thanks"
+    commands:
+      - tapOn: "No thanks"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 10000
+
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+- extendedWaitUntil:
+    visible: "Debes crear una nueva contraseña"
+    timeout: 40000
+- tapOn: "Crear contraseña"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/newPasswordTitle
+    timeout: 15000

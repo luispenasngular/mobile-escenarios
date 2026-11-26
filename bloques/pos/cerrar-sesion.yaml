@@ -1,0 +1,17 @@
+# Cierra sesión desde Ajustes: baja hasta el botón rojo Cerrar sesión y lo toca.
+# Arranca en Ajustes (bloque abrir-ajustes.yaml). Termina en "Ingresa a tu cuenta".
+# Si al cerrar sesión sale un aviso (por ejemplo de caja), NO se toca: la espera falla y queda la captura.
+appId: com.modelorama.POS.pre
+---
+- scrollUntilVisible:
+    element:
+      id: com.modelorama.POS.pre:id/btnSignOut
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: com.modelorama.POS.pre:id/btnSignOut
+- takeScreenshot: cerrar-sesion
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 20000

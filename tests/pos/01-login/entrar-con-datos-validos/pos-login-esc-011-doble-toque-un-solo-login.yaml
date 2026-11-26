@@ -1,0 +1,65 @@
+# POS-LOGIN-ESC-011 · Con doble toque en INGRESAR se hace un solo login
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión); empresario de .env.pos (295).
+# Parámetros: SAP_CODE, USERNAME y PASSWORD de .env.pos.
+# Pasos: llena los 3 campos → doble toque en INGRESAR → AHORA NO (si sale) → home.
+# Esperado: entra una sola vez y llega al home.
+# Lo de "un solo login" se revisa después de correr, en el logcat que guarda Maestro (logs/device-logcat.txt):
+# la petición "operationName":"DeviceConfigV2" debe salir UNA vez. Maestro no puede revisar el logcat.
+# No usa el bloque iniciar-sesion.yaml porque ese toca INGRESAR una sola vez.
+# Termina en el login: cierra sesión al final.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-011
+---
+# Precondición: se arranca desde el login
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Datos válidos del 295
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- inputText: ${PASSWORD}
+- hideKeyboard
+
+# Doble toque en INGRESAR
+- doubleTapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+- takeScreenshot: pos-login-esc-011-despues-del-doble-toque
+
+# "Cargando…" (~15 s). Si sale "Activar biometría": no se activa
+- extendedWaitUntil:
+    visible: "AHORA NO"
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      visible: "AHORA NO"
+    commands:
+      - tapOn: "AHORA NO"
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
+
+# Esperado: llega al home de su tienda
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- takeScreenshot: pos-login-esc-011-home
+
+# Limpieza: cierra sesión para que el siguiente escenario arranque en "Ingresa a tu cuenta"
+- runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+- runFlow: ../../../../bloques/pos/cerrar-sesion.yaml

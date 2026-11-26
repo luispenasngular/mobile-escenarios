@@ -1,0 +1,28 @@
+# Cierra la sesión de Botella Abierta desde la pantalla de inicio de cualquier perfil.
+# Empresario: "Órdenes asignadas" (modelorama_home_screen) → "Más opciones" → Cerrar sesión.
+# Restaurantero: "Pedido · Elige dónde pedir" (restaurant_home_screen) → menú ⋮ (restaurant_menu) → Cerrar sesión.
+# Termina en el login; la app no pide confirmación al cerrar sesión.
+appId: com.modelorama.openbottle.pre
+---
+- runFlow:
+    when:
+      visible:
+        id: modelorama_home_screen
+    commands:
+      - tapOn: "Más opciones"
+- runFlow:
+    when:
+      visible:
+        id: restaurant_home_screen
+    commands:
+      - tapOn:
+          id: restaurant_menu
+# El menú tarda en abrir: se espera la opción antes de tocarla
+- extendedWaitUntil:
+    visible: "Cerrar sesión"
+    timeout: 5000
+- tapOn: "Cerrar sesión"
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 15000

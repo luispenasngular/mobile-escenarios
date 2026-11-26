@@ -3,7 +3,7 @@
 # Parámetros: SAP_CODE, USERNAME y PASSWORD de .env.pos; "Recordar Código de cliente y usuario" desmarcado.
 # Pasos: entra con Recordar desmarcado → Ajustes → Cerrar sesión → login → se cierra la app y se reabre → login.
 # La app se cierra ya en el login (sin sesión): así se prueba que nada quedó guardado en el teléfono.
-# Esperado: SAP ID y usuario vienen vacíos y Recordar desmarcado, al cerrar sesión y al reabrir la app.
+# Esperado: SAP ID y usuario vienen vacíos al cerrar sesión y al reabrir la app. La casilla Recordar solo queda en captura (no es criterio de la matriz).
 # No usa el bloque iniciar-sesion.yaml porque ese marca Recordar. La siguiente corrida con el bloque lo vuelve a marcar.
 # Si al cerrar sesión sale un aviso (por ejemplo de caja), NO se toca: el test se detiene con captura.
 appId: com.modelorama.POS.pre
@@ -59,7 +59,7 @@ name: POS-LOGIN-ESC-009
       visible: "AHORA NO"
     commands:
       - tapOn: "AHORA NO"
-- runFlow: ../../../bloques/pos/navegar-home.yaml
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
 - assertVisible:
     id: com.modelorama.POS.pre:id/launcherHomeRoot
 
@@ -96,16 +96,13 @@ name: POS-LOGIN-ESC-009
     optional: true
 - takeScreenshot: pos-login-esc-009-login-despues-de-salir
 
-# Esperado (al volver de cerrar sesión): SAP ID y usuario vacíos, Recordar desmarcado
+# Esperado (al volver de cerrar sesión): SAP ID y usuario vacíos
 - assertNotVisible:
     id: com.modelorama.POS.pre:id/editTextSapCode
     text: ${SAP_CODE}
 - assertNotVisible:
     id: com.modelorama.POS.pre:id/editTextUserName
     text: ${USERNAME}
-- assertVisible:
-    id: com.modelorama.POS.pre:id/cbRememberLogin
-    checked: false
 - assertNotVisible:
     id: com.modelorama.POS.pre:id/buttonSignIn
     enabled: true
@@ -114,6 +111,11 @@ name: POS-LOGIN-ESC-009
 - stopApp
 - launchApp:
     stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
 - extendedWaitUntil:
     visible:
       id: com.modelorama.POS.pre:id/buttonSignIn
@@ -127,9 +129,6 @@ name: POS-LOGIN-ESC-009
 - assertNotVisible:
     id: com.modelorama.POS.pre:id/editTextUserName
     text: ${USERNAME}
-- assertVisible:
-    id: com.modelorama.POS.pre:id/cbRememberLogin
-    checked: false
 - assertNotVisible:
     id: com.modelorama.POS.pre:id/buttonSignIn
     enabled: true

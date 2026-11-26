@@ -1,0 +1,68 @@
+# POS-LOGIN-ESC-016 · Un empresario con varias tiendas entra a la que escribió
+# Precondición: pantalla "Ingresa a tu cuenta" (sin sesión); empresario de .env.pos (295), con 3 tiendas activas
+#   en staging (StoreAssignment activo, Store activa): 100355067, 100644530 y 100916280.
+# Parámetros: cada SAP ID de sus tiendas, uno por vuelta; USERNAME y PASSWORD de .env.pos.
+# Pasos por tienda: login con ese SAP ID → home → Ajustes → "ID tienda" → Cerrar sesión.
+# La última vuelta es la tienda de .env.pos (100355067): termina en el login con esa tienda en el campo SAP ID.
+# Esperado: en cada vuelta Ajustes muestra el SAP ID escrito.
+# Después de correr, en el logcat que guarda Maestro (logs/device-logcat.txt): cada respuesta de
+# "operationName":"DeviceConfigV2" trae store.StoreID igual al SAP ID de esa vuelta. Maestro no revisa el logcat.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-016
+---
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Tienda 1 · 100644530
+- runFlow:
+    file: ../../../../bloques/pos/iniciar-sesion.yaml
+    env:
+      SAP_CODE: "100644530"
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+- assertVisible:
+    id: com.modelorama.POS.pre:id/tvStoreId
+    text: ".*100644530.*"
+- takeScreenshot: pos-login-esc-016-tienda-100644530
+- runFlow: ../../../../bloques/pos/cerrar-sesion.yaml
+
+# Tienda 2 · 100916280
+- runFlow:
+    file: ../../../../bloques/pos/iniciar-sesion.yaml
+    env:
+      SAP_CODE: "100916280"
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+- assertVisible:
+    id: com.modelorama.POS.pre:id/tvStoreId
+    text: ".*100916280.*"
+- takeScreenshot: pos-login-esc-016-tienda-100916280
+- runFlow: ../../../../bloques/pos/cerrar-sesion.yaml
+
+# Tienda 3 · 100355067
+- runFlow:
+    file: ../../../../bloques/pos/iniciar-sesion.yaml
+    env:
+      SAP_CODE: "100355067"
+- runFlow: ../../../../bloques/pos/navegar-home.yaml
+- assertVisible:
+    id: com.modelorama.POS.pre:id/launcherHomeRoot
+- runFlow: ../../../../bloques/pos/abrir-ajustes.yaml
+- assertVisible:
+    id: com.modelorama.POS.pre:id/tvStoreId
+    text: ".*100355067.*"
+- takeScreenshot: pos-login-esc-016-tienda-100355067
+- runFlow: ../../../../bloques/pos/cerrar-sesion.yaml

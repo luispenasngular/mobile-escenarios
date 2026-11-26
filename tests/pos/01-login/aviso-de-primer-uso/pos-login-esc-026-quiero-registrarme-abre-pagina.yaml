@@ -1,0 +1,26 @@
+# POS-LOGIN-ESC-026 · "Quiero registrarme" abre la página de empresarios
+# Precondición: aviso "Uso exclusivo para Modelorama" en pantalla (como en ESC-025).
+# Parámetros: tocar "Quiero registrarme".
+# Esperado: se abre el navegador en la página de empresarios de Modelorama.
+# Al final regresa a la app, para dejarla en el aviso.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-026
+---
+- launchApp:
+    stopApp: false
+# Precondición: el aviso en pantalla
+- extendedWaitUntil:
+    visible: "Uso exclusivo para Modelorama"
+    timeout: 30000
+- tapOn: "Quiero registrarme"
+# Esperado: el navegador con la página de empresarios
+- extendedWaitUntil:
+    visible: "(?i).*modelorama\\.com\\.mx/empresarios.*"
+    timeout: 20000
+    optional: true
+- takeScreenshot: pos-login-esc-026-navegador
+- assertNotVisible: "Uso exclusivo para Modelorama"
+- assertVisible: "(?i).*modelorama\\.com\\.mx/empresarios.*"
+# Se regresa a la app
+- launchApp:
+    stopApp: false

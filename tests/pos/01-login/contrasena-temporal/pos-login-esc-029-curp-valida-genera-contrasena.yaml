@@ -1,0 +1,72 @@
+# POS-LOGIN-ESC-029 · Con una CURP válida se genera la contraseña y se pasa al campo
+# Precondición: pantalla "Ingresa a tu cuenta" con SAP ID y usuario válidos; abrir "Ayuda con mi contraseña temporal".
+# Parámetros: SAP_CODE y USERNAME de .env.pos; CURP inventada de 18 caracteres con formato válido
+#   (XEXX010101HDFXXX09, no es de una persona); "Generar" y luego "Usar esta contraseña".
+# Esperado: genera una contraseña y "Usar esta contraseña" la escribe en el campo Contraseña;
+#   avisa que la CURP no se guarda.
+# No toca INGRESAR. Al final borra el campo Contraseña.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-029
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- hideKeyboard
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonTemporaryPasswordHelp
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/editTextCurp
+    timeout: 10000
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextCurp
+- inputText: "XEXX010101HDFXXX09"
+- hideKeyboard
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonGenerate
+- takeScreenshot: pos-login-esc-029-1-contrasena-generada
+
+# Esperado: contraseña generada y aviso de privacidad
+- assertVisible:
+    id: com.modelorama.POS.pre:id/resultContainer
+- assertVisible:
+    id: com.modelorama.POS.pre:id/textGeneratedPassword
+    text: ".+"
+- assertVisible: "Tu CURP solo se usa para generar la contraseña y no se guarda."
+
+# Usar esta contraseña: se escribe en el campo Contraseña
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonUsePassword
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 10000
+- assertVisible:
+    id: com.modelorama.POS.pre:id/editTextPassword
+    text: ".+"
+- takeScreenshot: pos-login-esc-029-2-contrasena-en-el-campo
+
+# Se borra el campo Contraseña (NO se toca INGRESAR)
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- hideKeyboard

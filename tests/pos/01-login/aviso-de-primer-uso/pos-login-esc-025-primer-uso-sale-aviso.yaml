@@ -1,0 +1,24 @@
+# POS-LOGIN-ESC-025 · La primera vez sale el aviso de uso exclusivo
+# Precondición: app con los datos borrados (con el OK de Luis), sin ningún login todavía.
+# Parámetros: ninguno; solo abrir la app y tocar "Continuar".
+# Esperado: sale "Uso exclusivo para Modelorama" con "Continuar" y "Quiero registrarme"; "Continuar" lleva a "Ingresa a tu cuenta".
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-025
+---
+- launchApp:
+    stopApp: false
+# Esperado: el aviso con sus dos botones
+- extendedWaitUntil:
+    visible: "Uso exclusivo para Modelorama"
+    timeout: 30000
+- assertVisible: "Continuar"
+- assertVisible: "Quiero registrarme"
+- takeScreenshot: pos-login-esc-025-1-aviso
+- tapOn: "Continuar"
+# Esperado: "Continuar" lleva al login
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 15000
+- assertVisible: "Ingresa a tu cuenta"
+- takeScreenshot: pos-login-esc-025-2-login

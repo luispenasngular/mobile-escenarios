@@ -1,0 +1,57 @@
+# POS-LOGIN-ESC-022 · "Ayuda con mi contraseña temporal" sale solo con SAP ID y usuario válidos
+# Precondición: pantalla "Ingresa a tu cuenta", campos vacíos.
+# Parámetros: primero SAP ID de 5 dígitos y usuario de 9; luego SAP_CODE y USERNAME de .env.pos.
+# Esperado: el botón no aparece con datos incompletos; aparece con SAP ID de 6 o más dígitos y usuario de 10.
+# No toca INGRESAR: no inicia sesión.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-022
+---
+# Precondición: se arranca desde el login (si quedó abierto un aviso de otra corrida, se cierra)
+- launchApp:
+    stopApp: false
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+
+# Datos incompletos: SAP ID de 5 dígitos y usuario de 9
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: "12345"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: "123456789"
+- hideKeyboard
+- takeScreenshot: pos-login-esc-022-1-datos-incompletos
+- assertNotVisible:
+    id: com.modelorama.POS.pre:id/buttonTemporaryPasswordHelp
+
+# Datos válidos: SAP_CODE y USERNAME
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${USERNAME}
+- hideKeyboard
+- takeScreenshot: pos-login-esc-022-2-datos-validos
+- assertVisible:
+    id: com.modelorama.POS.pre:id/buttonTemporaryPasswordHelp
+
+# Se dejan vacíos los campos
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- hideKeyboard

@@ -38,11 +38,11 @@ appId: com.modelorama.POS.pre
           commands:
             - tapOn: "MIENTRAS LA APP ESTÁ EN USO"
 
-# 4 · Tutorial del home (una sola vez por dispositivo): se omite, sin recorrerlo
+# 4 · Tutorial del home (una sola vez por dispositivo): se omite, sin recorrerlo. En el emulador tarda más de 5 s en salir
 - extendedWaitUntil:
     visible:
       id: com.modelorama.POS.pre:id/coachMarkSkip
-    timeout: 5000
+    timeout: 15000
     optional: true
 - runFlow:
     when:

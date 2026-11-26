@@ -1,0 +1,11 @@
+# Humo de Botella Abierta: la app abre en el moto e32 y muestra el login o la pantalla de inicio de algún perfil.
+# Solo sirve para comprobar que el entorno funciona. No escribe nada en el backend.
+appId: com.modelorama.openbottle.pre
+name: BA-HUMO
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "(login_screen|modelorama_home_screen|restaurant_home_screen)"
+    timeout: 30000

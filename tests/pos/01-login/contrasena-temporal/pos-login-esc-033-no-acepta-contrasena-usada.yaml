@@ -1,0 +1,108 @@
+# POS-LOGIN-ESC-033 · No acepta una contraseña usada antes
+# Precondición: pantalla "Crear nueva contraseña" (como en ESC-030), con el empresario temporal de .env.pos-temporal.
+# Parámetros: la misma contraseña temporal como nueva, si cumple los requisitos.
+# Esperado: sale "Ya utilizaste esta contraseña anteriormente. Elige una diferente." y no la cambia.
+# Se corre al final del bloque 030-033: si Cognito acepta la contraseña, el usuario deja de estar en contraseña temporal.
+# No usa el bloque llegar-a-crear-contrasena porque aquí se copia la contraseña generada antes de usarla.
+# Variables (no se escriben aquí): TEMPORAL_SAP_CODE, TEMPORAL_USERNAME, TEMPORAL_CURP
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-033
+---
+- launchApp:
+    stopApp: false
+# Si la huella de otro usuario está activada, al abrir sale su aviso: se cancela para escribir los datos
+- extendedWaitUntil:
+    visible: "Usar contraseña"
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible: "Usar contraseña"
+    commands:
+      - tapOn: "Usar contraseña"
+- runFlow:
+    when:
+      visible: "(?i)aceptar"
+    commands:
+      - tapOn: "(?i)aceptar"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- inputText: ${TEMPORAL_SAP_CODE}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- inputText: ${TEMPORAL_USERNAME}
+- hideKeyboard
+# Se genera la contraseña temporal con la CURP y se copia
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonTemporaryPasswordHelp
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/editTextCurp
+    timeout: 10000
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextCurp
+- inputText: ${TEMPORAL_CURP}
+- hideKeyboard
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonGenerate
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/resultContainer
+    timeout: 10000
+- copyTextFrom:
+    id: com.modelorama.POS.pre:id/textGeneratedPassword
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonUsePassword
+# En el emulador, Google Password Manager ofrece contraseñas guardadas y tapa el login: se cierra
+- extendedWaitUntil:
+    visible: "No thanks"
+    timeout: 3000
+    optional: true
+- runFlow:
+    when:
+      visible: "No thanks"
+    commands:
+      - tapOn: "No thanks"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 10000
+# Un solo intento
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSignIn
+- extendedWaitUntil:
+    visible: "Debes crear una nueva contraseña"
+    timeout: 40000
+- tapOn: "Crear contraseña"
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/newPasswordTitle
+    timeout: 15000
+# La misma contraseña temporal como nueva
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextNewPassword
+- inputText: ${maestro.copiedText}
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextConfirmNewPassword
+- inputText: ${maestro.copiedText}
+- hideKeyboard
+- takeScreenshot: pos-login-esc-033-1-misma-contrasena
+# Botón que guarda la contraseña
+- scrollUntilVisible:
+    element:
+      id: com.modelorama.POS.pre:id/buttonSubmitNewPassword
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: com.modelorama.POS.pre:id/buttonSubmitNewPassword
+# Esperado: el aviso de contraseña usada, sin cambiarla
+- extendedWaitUntil:
+    visible: "Ya utilizaste esta contraseña anteriormente. Elige una diferente."
+    timeout: 30000
+- takeScreenshot: pos-login-esc-033-2-aviso

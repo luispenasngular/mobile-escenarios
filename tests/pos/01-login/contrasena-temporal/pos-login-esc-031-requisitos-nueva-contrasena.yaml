@@ -1,0 +1,61 @@
+# POS-LOGIN-ESC-031 · La nueva contraseña cuenta los requisitos
+# Precondición: pantalla "Crear nueva contraseña" (como en ESC-030); un solo intento de login.
+# Parámetros: se escribe poco a poco abcdefgh, Abcdefgh, Abcdefg1, Abcdef1# y la confirmación igual.
+# Esperado: el contador sube hasta "6 de 6 requisitos cumplidos".
+# NO guarda la contraseña: no toca el botón de guardar; sale con Atrás.
+appId: com.modelorama.POS.pre
+name: POS-LOGIN-ESC-031
+# Va rápido a propósito (borra 10 caracteres y no cierra el teclado entre pasos): el contador de 1 minuto corre desde que abre la pantalla.
+---
+- runFlow: ../../../../bloques/pos/llegar-a-crear-contrasena.yaml
+
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextNewPassword
+- inputText: "abcdefgh"
+- takeScreenshot: pos-login-esc-031-1-abcdefgh
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextNewPassword
+- eraseText: 10
+- inputText: "Abcdefgh"
+- takeScreenshot: pos-login-esc-031-2-Abcdefgh
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextNewPassword
+- eraseText: 10
+- inputText: "Abcdefg1"
+- takeScreenshot: pos-login-esc-031-3-Abcdefg1
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextNewPassword
+- eraseText: 10
+- inputText: "Abcdef1#"
+- takeScreenshot: pos-login-esc-031-4-Abcdef1-especial
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextConfirmNewPassword
+- inputText: "Abcdef1#"
+- hideKeyboard
+
+# Esperado
+- assertVisible: "6 de 6 requisitos cumplidos"
+- takeScreenshot: pos-login-esc-031-5-seis-de-seis
+
+# Se sale sin guardar
+- back
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 15000
+- assertVisible: "Ingresa a tu cuenta"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextPassword
+- eraseText
+- runFlow:
+    when:
+      visible: "No thanks"
+    commands:
+      - tapOn: "No thanks"
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextSapCode
+- eraseText
+- tapOn:
+    id: com.modelorama.POS.pre:id/editTextUserName
+- eraseText
+- hideKeyboard
