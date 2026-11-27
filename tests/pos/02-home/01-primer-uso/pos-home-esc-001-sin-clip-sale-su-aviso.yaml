@@ -1,0 +1,36 @@
+# POS-HOME-ESC-001 · Sin la integración de Clip sale su aviso
+# Precondición: datos de la app borrados (con el OK de Luis); login con el empresario 295 y AHORA NO en "Activar biometría".
+# Parámetros: integración de Clip no instalada en el teléfono.
+# Esperado: sale "Atención" con "Para cobrar con Clip desde POS Mobile, descarga la integración de Clip."; CANCELAR lo cierra
+#   y en el logcat SendTelegramNotification responde 200 (se revisa en logs/device-logcat.txt del reporte).
+appId: com.modelorama.POS.pre
+name: POS-HOME-ESC-001
+---
+# Precondición: la app arranca en el login (datos borrados)
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: com.modelorama.POS.pre:id/buttonSignIn
+    timeout: 30000
+# Pasos: login (termina en AHORA NO de la biometría)
+- runFlow: ../../../../bloques/pos/iniciar-sesion.yaml
+# Esperado: el aviso de Clip
+- extendedWaitUntil:
+    visible: '(?s)Para cobrar con Clip desde POS Mobile, descarga la integración de Clip.*'
+    timeout: 30000
+- assertVisible:
+    id: com.modelorama.POS.pre:id/coreDialogTitle
+    text: "Atención"
+- assertVisible:
+    id: com.modelorama.POS.pre:id/coreDialogPrimaryAction
+    text: "DESCARGAR APLICACIÓN"
+- takeScreenshot: pos-home-esc-001-1-aviso-clip
+# Esperado: CANCELAR lo cierra
+- tapOn:
+    id: com.modelorama.POS.pre:id/coreDialogSecondaryAction
+    text: "CANCELAR"
+- extendedWaitUntil:
+    notVisible: '(?s)Para cobrar con Clip desde POS Mobile, descarga la integración de Clip.*'
+    timeout: 10000
+- takeScreenshot: pos-home-esc-001-2-aviso-cerrado
